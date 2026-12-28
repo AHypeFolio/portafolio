@@ -213,5 +213,37 @@ body.menu-open .hype-audio-toggle,body.modal-open .hype-audio-toggle{visibility:
     render();
   })();
   </script>
+<style id="hype-challenge-tracker-style">
+.hype-quest-badge{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:31;min-height:44px;display:flex;gap:8px;align-items:center;padding:10px 14px;background:#C8FF3E;color:#131414;border:2px solid #131414;box-shadow:4px 4px 0 #753EFF;font:700 12px HypeSans,Arial,sans-serif;text-decoration:none;max-width:calc(100% - 155px)}
+.hype-quest-badge[hidden],body.modal-open .hype-quest-badge,body.menu-open .hype-quest-badge{display:none}
+.hype-quest-badge:focus-visible{outline:3px solid #753EFF;outline-offset:4px}
+</style>
+<a class="hype-quest-badge" id="hype-quest-badge" href="reto-preview.html" hidden><span aria-hidden="true">✦</span><span id="hype-quest-meter">RETO · 0/3</span><span aria-hidden="true">↗</span></a>
+<script id="hype-challenge-tracker">
+(function(){
+ "use strict";
+ const mode=new URLSearchParams(location.search).get("reto");
+ if(mode!=="preview"&&mode!=="live")return;
+ const key=mode==="preview"?"hype-quest-preview-v1":"hype-quest-live-v1";
+ const badge=document.getElementById("hype-quest-badge"),meter=document.getElementById("hype-quest-meter");
+ badge.href=mode==="preview"?"reto-preview.html":"reto.html";
+ let done={};try{done=JSON.parse(localStorage.getItem(key)||"{}")}catch{}
+ if(!done||typeof done!=="object")done={};
+ function count(){return ["gallery","approach","about"].filter(k=>done[k]===true).length}
+ function render(){meter.textContent=count()===3?"RETO DESBLOQUEADO · VOLVER":"RETO · "+count()+"/3 · VOLVER";badge.hidden=false}
+ function mark(k){if(done[k])return;done[k]=true;try{localStorage.setItem(key,JSON.stringify(done))}catch{}render()}
+ render();
+ document.addEventListener("click",event=>{
+  if(event.target.closest&&event.target.closest("#portafolio [data-photo]"))mark("gallery");
+ });
+ [["approach","approach-title"],["about","about-title"]].forEach(([key,id])=>{
+  const target=document.getElementById(id);if(!target||done[key])return;
+  const observer=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting)){mark(key);observer.disconnect()}
+  },{threshold:0.15});observer.observe(target);
+ });
+})();
+</script>
+
 </body>
 </html>
