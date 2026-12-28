@@ -49,6 +49,16 @@
 body.menu-open .hype-audio-toggle,body.modal-open .hype-audio-toggle{visibility:hidden}
 @media(max-width:600px){.hype-audio-toggle{right:max(12px,env(safe-area-inset-right));bottom:max(12px,calc(8px + env(safe-area-inset-bottom)));min-height:44px;padding:8px 12px;gap:8px}}
 </style>
+<style id="hype-arcade-style">
+.hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px 24px;margin-top:28px}
+.hero-actions .hero-link{margin-top:0}
+.hype-arcade-link{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:10px 15px;background:#C8FF3E;color:#131414!important;border:1px solid #131414;font-family:HypeSans,Arial,sans-serif;font-weight:700;font-size:14px;line-height:1.1;text-decoration:none;box-shadow:3px 3px 0 #753EFF;transition:background-color .15s,color .15s}
+.hype-arcade-link:hover{background:#753EFF;color:#fff!important}
+.hype-arcade-link:focus-visible{outline:3px solid #753EFF;outline-offset:4px}
+.arcade-icon{font-size:17px;line-height:1}
+@media(max-width:760px){.hero-actions{gap:14px;margin-top:23px}.hero-actions .hero-link{gap:14px}.hype-arcade-link{padding:10px 13px}}
+@media(prefers-reduced-motion:reduce){.hype-arcade-link{transition:none}}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -61,7 +71,7 @@ body.menu-open .hype-audio-toggle,body.modal-open .hype-audio-toggle{visibility:
     <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span></button>
   </header>
   <nav id="mobile-menu" class="mobile-menu" aria-label="Navegación móvil" hidden>
-    <a href="#portafolio">Portafolio</a><a href="#enfoque">El enfoque</a><a href="#sobre-mi">Sobre mí</a><a href="#contacto">Hablemos</a>
+    <a href="#portafolio">Portafolio</a><a href="#enfoque">El enfoque</a><a href="#sobre-mi">Sobre mí</a><a href="#contacto">Hablemos</a><a href="snake.html">Juega aquí</a>
     <p>Fotografía · Puerto Rico</p>
   </nav>
   <main id="contenido">
@@ -70,7 +80,7 @@ body.menu-open .hype-audio-toggle,body.modal-open .hype-audio-toggle{visibility:
         <p class="eyebrow"><span class="crosshair" aria-hidden="true"></span>FOTOGRAFÍA · PUERTO RICO</p>
         <h1 id="hero-title">OTRA FORMA<br>DE <span>MIRAR.</span></h1>
         <p class="hero-description">Luz, actitud y una mirada propia.<br>Moda, retratos, marcas y eventos.</p>
-        <a class="hero-link" href="#portafolio">Explora el portafolio<span class="small-cross" aria-hidden="true">+</span></a>
+        <div class="hero-actions"><a class="hero-link" href="#portafolio">Explora el portafolio<span class="small-cross" aria-hidden="true">+</span></a><a class="hype-arcade-link" href="snake.html"><span class="arcade-icon" aria-hidden="true">✦</span>Juega aquí</a></div>
       </div>
       <button class="hero-photo" data-photo="h07" type="button" aria-label="Ampliar retrato de estudio con silla amarilla">
         <img src="assets/h07.webp" alt="Retrato de estudio: modelo con camiseta marrón y una silla amarilla sobre el hombro, frente a un fondo azul oscuro" width="1467" height="2200" fetchpriority="high">
