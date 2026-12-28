@@ -100,7 +100,7 @@ h2{font-size:clamp(32px,8vw,49px)}
 <p role="status" id="ranking-status">Cargando tabla…</p>
 <ol class="rank-list" id="rank-list"></ol>
 <button type="button" class="outline" id="refresh">Actualizar tabla</button>
-<p class="rank-help">Usa un alias. Solo se conserva la mejor puntuación de cada alias.</p><a class="cta" href="reto.html" style="display:block;margin-top:16px;text-align:center;text-decoration:none">Reto mensual · Gana una sesión GRATIS</a><p class="rank-help">Valor $150 · Participación sin costo.</p>
+<p class="rank-help">Usa un alias. Solo se conserva la mejor puntuación de cada alias.</p><p class="rank-help">Contamos partidas y navegadores mediante un código aleatorio guardado en este navegador, sin huella digital ni datos de contacto. <label><input type="checkbox" id="metrics-optout"> No contar este navegador</label>.</p><a class="cta" href="reto.html" style="display:block;margin-top:16px;text-align:center;text-decoration:none">Reto mensual · Gana una sesión GRATIS</a><p class="rank-help">Valor $150 · Participación sin costo.</p>
 </aside>
 </main>
 <script>
@@ -132,6 +132,13 @@ function step(s,turn){
 }
 
 const endpoint="https://hype-snake-records.rainynutmeg32.chatgpt.site/scores";
+const BROWSER_KEY="hype-browser-id-v1";
+const METRICS_OPT_OUT="hype-browser-metrics-optout-v1";
+function randomId(){return Array.from(crypto.getRandomValues(new Uint8Array(16)),v=>v.toString(16).padStart(2,"0")).join("")}
+function browserId(){try{if(localStorage.getItem(METRICS_OPT_OUT)==="1")return null;let id=localStorage.getItem(BROWSER_KEY);if(!/^[a-f0-9]{32}$/.test(id||"")){id=randomId();localStorage.setItem(BROWSER_KEY,id)}return id}catch{return null}}
+function initMetricsToggle(){const el=document.getElementById("metrics-optout");if(!el)return;try{el.checked=localStorage.getItem(METRICS_OPT_OUT)==="1";el.addEventListener("change",()=>{try{if(el.checked){localStorage.setItem(METRICS_OPT_OUT,"1");localStorage.removeItem(BROWSER_KEY)}else localStorage.removeItem(METRICS_OPT_OUT)}catch{}})}catch{el.disabled=true}}
+initMetricsToggle();
+
 const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d");
 const overlay=$("overlay"),scoreEl=$("score"),bestEl=$("personal"),pauseBtn=$("pause");
@@ -164,7 +171,8 @@ function tick(){
  draw();updateScore();
  if(s.ended){finish();return}schedule();
 }
-function start(){stop();init();status="playing";show(null);pauseBtn.disabled=false;pauseBtn.textContent="Pausa";canvas.focus({preventScroll:true});schedule()}
+function recordPlay(){const id=browserId();if(!id)return;fetch(endpoint.replace(/\/scores$/,"/play"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({browserId:id,playId:randomId()}),mode:"cors",credentials:"omit",keepalive:true}).catch(()=>{})}
+function start(){stop();init();recordPlay();status="playing";show(null);pauseBtn.disabled=false;pauseBtn.textContent="Pausa";canvas.focus({preventScroll:true});schedule()}
 function pause(){if(status!=="playing")return;status="paused";stop();show("paused");pauseBtn.textContent="Continuar"}
 function resume(){if(status!=="paused")return;status="playing";show(null);pauseBtn.textContent="Pausa";canvas.focus({preventScroll:true});schedule()}
 function finish(){stop();status="over";$("end-label").textContent=s.won?"TABLERO COMPLETO":"FIN DE PARTIDA";$("finalScore").textContent=s.score;$("publish").hidden=s.score===0;$("name").value="";$("save-status").textContent="";$("submitScore").disabled=false;$("submitScore").textContent="Guardar récord";pauseBtn.disabled=true;show("over")}
