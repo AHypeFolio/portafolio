@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#C8FF3E">
+<meta name="description" content="Hype Snake. Un arcade de Hype Studio: come, crece y rompe los récords.">
+<title>Hype Challenge · Hype Studio</title>
+<link rel="icon" href="hype-favicon.svg?v=lime-violet" type="image/svg+xml">
+<style>
+@font-face{font-family:HypeDisplay;src:url('assets/display.ttf') format('truetype');font-display:swap}
+@font-face{font-family:HypeSans;src:url('assets/body.ttf') format('truetype');font-display:swap}
+*{box-sizing:border-box}
+:root{--lime:#C8FF3E;--violet:#753EFF;--ink:#131414;--paper:#F5F5F1;color-scheme:light}
+html{min-height:100%;background:var(--lime);color:var(--ink)}
+body{margin:0;font-family:HypeSans,Arial,sans-serif;background-image:radial-gradient(rgba(19,20,20,.14) .7px,transparent .75px);background-size:7px 7px;min-height:100dvh}
+button,a,input{-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation} button{font:inherit;cursor:pointer} a{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--violet);outline-offset:4px}
+.topbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin:auto;max-width:1150px;padding:calc(12px + env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left));border-bottom:1px solid rgba(19,20,20,.4)}
+.brand svg{display:block;width:clamp(124px,26vw,195px);height:auto}
+.topmark{font-size:12px;letter-spacing:.15em;font-weight:800;line-height:1.2}.topmark b{font-size:16px;display:block}
+.close{justify-self:end;display:grid;place-items:center;width:46px;height:46px;border:1px solid var(--ink);text-decoration:none;background:var(--lime);font-size:30px;line-height:1}
+.close:hover{background:var(--ink);color:var(--lime)}
+main{max-width:1150px;margin:0 auto;padding:18px max(18px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(240px,330px);align-items:start}
+.arcade{min-width:0;display:flex;flex-direction:column;align-items:center}
+.stats{width:100%;max-width:470px;display:flex;justify-content:space-between;gap:18px;align-items:end;margin-bottom:12px}
+.stat{font-size:12px;letter-spacing:.1em;line-height:1.15;text-transform:uppercase}
+.stat strong{display:block;font-family:HypeDisplay,Impact,monospace;letter-spacing:0;font-size:clamp(28px,7vw,38px);font-variant-numeric:tabular-nums;line-height:1.12}
+.right{text-align:right}
+.board{width:min(100%,470px,calc((100dvh - 230px) * .75));min-width:min(100%,236px);position:relative;aspect-ratio:3/4;border:2px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:rgba(200,255,62,.56)}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;user-select:none}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#c8ff3edb}
+.overlay[hidden]{display:none}
+.card{max-width:100%;width:345px;background:var(--ink);color:var(--paper);padding:clamp(14px,4vw,25px);border:1px solid var(--ink);box-shadow:4px 4px 0 var(--violet);text-align:left}
+.kicker{font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 8px;color:var(--lime)}
+h1,h2{font-family:HypeDisplay,Impact,sans-serif;line-height:.94;margin:0;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+h1{font-size:clamp(43px,12vw,76px);color:var(--lime);margin-bottom:12px}
+h2{font-size:clamp(32px,8vw,49px)}
+.card p:not(.kicker){margin:9px 0;font-size:14px;line-height:1.32}
+.cta{display:block;width:100%;min-height:45px;border:0;background:var(--lime);color:var(--ink);padding:10px 14px;font-weight:800;text-transform:uppercase;font-size:14px;letter-spacing:.04em;text-align:center}
+.cta:hover{background:var(--violet);color:white}
+.outline{display:inline-flex;align-items:center;justify-content:center;border:1px solid currentColor;min-height:44px;padding:8px 14px;background:none;color:inherit;text-transform:uppercase;letter-spacing:.05em;font-weight:700;font-size:12px}
+.card .outline{width:100%;margin-top:8px}
+.card label{font-weight:700;display:block;font-size:14px;margin-top:10px}
+.card input{width:100%;padding:10px;margin:6px 0 8px;border:1px solid var(--lime);background:var(--paper);color:var(--ink);font:inherit;font-size:16px;border-radius:0}
+.card .hint{font-size:12px!important;opacity:.83;line-height:1.3!important}
+.toolbar{display:flex;max-width:470px;width:100%;justify-content:space-between;align-items:center;margin-top:14px;gap:12px}
+.toolbar p{font-size:13px;margin:0;line-height:1.3;max-width:26ch}
+.dpad{display:flex;gap:6px;width:100%;max-width:470px;margin-top:12px;justify-content:center}
+.dpad button{width:46px;min-height:44px;border:1.5px solid var(--ink);background:var(--lime);color:var(--ink);font-size:24px}
+.dpad button:active{background:var(--ink);color:var(--lime)}
+.rank{padding:18px;background:var(--paper);border:2px solid var(--ink);box-shadow:5px 5px 0 var(--violet);margin-top:4px;min-width:0;scroll-margin-top:18px}
+.rank .kicker{color:var(--violet)}.rank h2{color:var(--ink);margin-bottom:8px}
+.rank p{font-size:14px;line-height:1.5;margin:8px 0 14px}
+.rank-list{padding:0;margin:12px 0 16px;list-style:none}
+.rank-list li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;padding:11px 0;border-bottom:1px solid #c0c1bb;align-items:center;font-size:15px}
+.rank-list .pos{font-family:HypeDisplay,Impact,sans-serif;font-size:23px;color:var(--violet)}
+.rank-list span:nth-child(2){overflow-wrap:anywhere}
+.rank-list strong{font-variant-numeric:tabular-nums;color:var(--ink)}
+.rank-help{color:#555;font-size:12px!important}
+.goto-rank{display:none}
+#save-status{font-size:13px;line-height:1.35;min-height:1em}
+@media(max-width:760px){main{grid-template-columns:1fr;gap:28px;padding-top:12px}.stats{max-width:100%;width:min(100%,470px,calc((100dvh - 230px)*.75));min-width:min(100%,236px)}.toolbar,.dpad{max-width:470px}.rank{margin-top:0}.goto-rank{display:inline-block}.topmark{font-size:10px}.topmark b{font-size:13px}.topbar{padding-top:calc(7px + env(safe-area-inset-top))}.close{height:44px;width:44px}.card h1{font-size:clamp(42px,12vw,64px)}}
+@media(max-height:620px){.board{width:min(100%,360px);min-width:0}.card{padding:14px}.card h1{font-size:42px}.card p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<style>
+.contest-banner{max-width:1150px;margin:auto;padding:28px 18px 14px;border-bottom:1px solid #131414}
+.contest-banner .kicker{display:inline-block;background:#131414;color:#C8FF3E;padding:7px 10px;margin-bottom:12px}
+.contest-banner h1{color:#131414;font-size:clamp(56px,11vw,110px);line-height:.86;margin:0 0 12px}
+.contest-banner p{font-size:16px;margin:6px 0}
+.contest-banner p strong{color:#131414;background:#F5F5F1;padding:1px 5px}
+.quest-track{height:10px;border:1px solid #131414;margin:8px 0 16px;background:#ddd}
+#quest-fill{height:100%;background:#753EFF;transition:width .2s;width:0}
+.quest-list{padding:0;list-style:none;margin:0 0 12px;display:grid;gap:9px}
+.quest-list a{display:block;border:1px solid #131414;min-height:44px;padding:10px 12px;text-decoration:none;font-weight:700;font-size:14px}
+.quest-list li.done a{background:#C8FF3E}
+.quest-list li.done a::after{content:" ✓";color:#131414}
+.rank hr{border:none;border-top:2px solid #131414;margin:20px 0}
+.rules{max-width:1114px;margin:10px auto 35px;background:#F5F5F1;border:2px solid #131414;padding:24px;box-shadow:5px 5px 0 #753EFF}
+.rules .kicker{color:#753EFF}.rules h2{margin-bottom:16px}
+.rules details{border-bottom:1px solid #b7b7b7;padding:12px 0;font-size:15px;line-height:1.55}
+.rules summary{font-weight:700;cursor:pointer}.rules details p{margin:8px 0}
+.tiny{font-size:12px;line-height:1.5;color:#545454}
+#start:disabled{opacity:.60;cursor:not-allowed}
+@media(max-width:760px){main.challenge-locked .rank{order:-1}.rules{margin:10px 18px 35px;padding:16px}.contest-banner h1{font-size:62px}.board{width:min(100%,470px);min-width:0}.stats{width:min(100%,470px);min-width:0}}
+</style>
+<style>.agree{display:flex!important;align-items:flex-start;gap:8px;font-size:12px!important;line-height:1.3}.agree input{width:auto!important;margin:3px 0 0!important}.board:has(#register:not([hidden])){min-height:480px}.card:has(#register:not([hidden])) h1{font-size:41px}.card:has(#register:not([hidden])) .hint{display:none}</style></head>
+<body>
+<header class="topbar">
+<div class="topmark">ARCADE <b>02 / CHALLENGE</b></div>
+<a class="brand" href="index.html" aria-label="Hype Studio, volver al portafolio"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 110" role="img" aria-label="Hype Studio"><title>Hype Studio</title><g transform="scale(.55)"><rect width="200" height="200" fill="#C8FF3E"/><g transform="translate(21 24) scale(.99)"><path fill="#131414" fill-rule="evenodd" d="M17 14 C39 1 76 5 86 26 C93 41 82 58 63 63 C53 66 50 73 55 78 C65 87 90 69 105 50 C120 32 147 24 157 44 C170 70 139 109 114 132 C94 151 62 159 46 142 C35 130 39 116 54 108 C64 102 68 94 62 90 C53 85 33 94 20 105 C1 118 -6 99 1 79 C9 59 28 54 32 43 C36 33 30 24 17 14Z"/></g></g><g transform="translate(132.005764 80.724784) scale(0.0749280)" fill="#131414"><path d="M80 0V700H164V389H492V700H576V0H492V313H164V0Z" transform="translate(0 0) scale(1 -1)"/><path d="M263 0V267L14 700H110L298 364H312L500 700H596L347 267V0Z" transform="translate(751 0) scale(1 -1)"/><path d="M80 0V700H348Q411 700 460.5 675.5Q510 651 539.0 606.0Q568 561 568 497V484Q568 421 538.5 375.5Q509 330 459.0 306.0Q409 282 348 282H164V0ZM164 358H339Q406 358 445.0 391.5Q484 425 484 486V496Q484 557 445.5 590.5Q407 624 339 624H164Z" transform="translate(1456 0) scale(1 -1)"/><path d="M80 0V700H511V624H164V390H483V314H164V76H516V0Z" transform="translate(2152 0) scale(1 -1)"/><path d="M313 -14Q237 -14 177.0 13.0Q117 40 82.5 94.5Q48 149 48 231V252H131V231Q131 144 182.0 101.5Q233 59 313 59Q395 59 438.0 96.0Q481 133 481 189Q481 228 461.5 251.0Q442 274 407.0 288.5Q372 303 325 314L273 327Q212 343 165.0 366.0Q118 389 91.5 426.5Q65 464 65 523Q65 582 94.5 625.0Q124 668 177.5 691.0Q231 714 301 714Q372 714 428.5 689.5Q485 665 517.5 617.5Q550 570 550 498V456H467V498Q467 549 445.5 580.0Q424 611 386.5 626.0Q349 641 301 641Q232 641 190.0 610.5Q148 580 148 524Q148 487 166.0 464.0Q184 441 217.0 426.5Q250 412 296 401L348 388Q409 375 457.5 352.5Q506 330 535.0 291.5Q564 253 564 191Q564 129 533.0 83.0Q502 37 445.5 11.5Q389 -14 313 -14Z" transform="translate(3162 0) scale(1 -1)"/><path d="M252 0V624H27V700H561V624H336V0Z" transform="translate(3870 0) scale(1 -1)"/><path d="M333 -14Q255 -14 197.0 14.0Q139 42 107.0 97.5Q75 153 75 234V700H158V233Q158 147 204.0 104.0Q250 61 333 61Q416 61 462.0 104.0Q508 147 508 233V700H592V234Q592 153 560.0 97.5Q528 42 469.5 14.0Q411 -14 333 -14Z" transform="translate(4553 0) scale(1 -1)"/><path d="M47 0V75H145V625H47V700H320Q458 700 533.5 630.0Q609 560 609 415V285Q609 139 533.5 69.5Q458 0 320 0ZM229 76H320Q422 76 474.0 126.0Q526 176 526 281V418Q526 525 474.0 574.0Q422 623 320 623H229Z" transform="translate(5314 0) scale(1 -1)"/><path d="M80 0V700H164V0Z" transform="translate(6072 0) scale(1 -1)"/><path d="M334 -14Q209 -14 134.5 58.5Q60 131 60 270V430Q60 569 134.5 641.5Q209 714 334 714Q460 714 534.5 641.5Q609 569 609 430V270Q609 131 534.5 58.5Q460 -14 334 -14ZM334 61Q425 61 475.0 115.5Q525 170 525 267V433Q525 530 475.0 584.5Q425 639 334 639Q244 639 194.0 584.5Q144 530 144 433V267Q144 170 194.0 115.5Q244 61 334 61Z" transform="translate(6411 0) scale(1 -1)"/></g></svg></a>
+<a class="close" href="index.html#inicio" aria-label="Cerrar juego y volver al portafolio">×</a>
+</header>
+<section class="contest-banner"><p class="kicker" id="demo-badge">RETO MENSUAL · HYPE STUDIO</p><h1>HYPE<br>CHALLENGE.</h1><p>Explora. Juega. Gana una sesión <strong>GRATIS</strong> (valor de $150).</p><p id="status-period">Enero a marzo 2027 · hora de Puerto Rico</p></section><main>
+<section class="arcade" aria-label="Hype Snake">
+<div class="stats"><div class="stat">PUNTOS<strong id="score">0000</strong></div><div class="stat right">MI RÉCORD<strong id="personal">0000</strong></div></div>
+<div class="board" id="board">
+<canvas id="game" tabindex="0" aria-label="Tablero Snake. Usa las flechas del teclado o desliza en la pantalla." width="192" height="256"></canvas>
+<div class="overlay" id="overlay">
+<div class="card" id="ready">
+<p class="kicker">HYPE STUDIO / RETO MENSUAL</p><h1>ROMPE<br>EL RÉCORD.</h1>
+<p>Come, crece y rompe el récord. Cada alimento suma 10 puntos.</p>
+<p class="hint">Desliza en el tablero o utiliza las flechas. No toques las paredes ni tu cola.</p>
+<p id="gate-msg">Completa los tres pasos para jugar el reto.</p>
+<form id="register" hidden><label for="entry-alias">Alias público</label><input id="entry-alias" minlength="2" maxlength="20" autocomplete="off" required><label for="entry-email">Correo privado para avisarte</label><input id="entry-email" type="email" maxlength="150" autocomplete="email" required><label class="agree"><input id="entry-eligible" type="checkbox" required> Tengo 21+ años, resido en Puerto Rico, completé los tres pasos y acepto las <a href="#reglas">reglas</a>.</label><button class="cta" type="submit">Inscribirme gratis</button><p role="status" id="register-status"></p></form><button type="button" class="cta" id="start" disabled>Desbloquea el reto</button><a href="#quest" class="outline" id="quest-jump">Ver pasos</a><a href="snake.html" class="outline">Juego normal</a>
+</div>
+<div class="card" id="paused" hidden><p class="kicker">HYPE SNAKE</p><h1>PAUSA.</h1><button class="cta" id="resume" type="button">Continuar</button><button class="outline" id="resetPause" type="button">Reiniciar</button></div>
+<div class="card" id="over" hidden><p class="kicker" id="end-label">FIN DE PARTIDA</p><h1 id="finalScore">0</h1><p>Puntos</p>
+<form id="publish" hidden style="display:none"><label for="name">Nombre o alias</label><input id="name" maxlength="20" minlength="2" autocomplete="off" placeholder="Tu alias" required><p class="hint">Este resultado de prueba se queda solo en este dispositivo. Usa un alias ficticio.</p><button type="submit" class="cta" id="submitScore">Guardar récord</button><p id="save-status" role="status"></p></form>
+<p id="official-result" role="status"></p><button type="button" id="again" class="outline">Otra partida oficial</button></div>
+</div>
+</div>
+<div class="toolbar"><p>DESLIZA / FLECHAS · +10 POR ALIMENTO</p><button type="button" class="outline" id="pause">Pausa</button><a href="#ranking" class="goto-rank" id="rankJump">Récords</a></div>
+<div class="dpad" aria-label="Controles de dirección"><button type="button" data-dir="3" aria-label="Izquierda">←</button><button type="button" data-dir="0" aria-label="Arriba">↑</button><button type="button" data-dir="2" aria-label="Abajo">↓</button><button type="button" data-dir="1" aria-label="Derecha">→</button></div>
+<noscript>Activa JavaScript en tu navegador para jugar.</noscript>
+</section>
+<aside class="rank" id="ranking" aria-label="Tabla de récords">
+<div id="quest"><p class="kicker">DESBLOQUEA EL RETO</p><h2>EXPLORA<span aria-hidden="true">.</span></h2><p id="quest-count" role="status">0 de 3</p><div class="quest-track"><div id="quest-fill"></div></div><ol class="quest-list"><li id="q-gallery"><a href="index.html?reto=live#gallery">01 · Abre una foto del portafolio</a></li><li id="q-approach"><a href="index.html?reto=live#enfoque">02 · Visita El enfoque</a></li><li id="q-about"><a href="index.html?reto=live#sobre-mi">03 · Conoce Sobre mí</a></li></ol><details id="account-helper"><summary>Acceso a mi cuenta</summary><p class="tiny">Conserva tu código de acceso en un lugar privado para recuperar tu inscripción en otro navegador. No lo compartas.</p><button type="button" class="outline" id="copy-access" hidden>Mostrar código privado</button><label for="recovery-code" class="tiny">Código de acceso</label><input id="recovery-code" type="password" autocomplete="off" maxlength="64"><button type="button" class="outline" id="restore-access">Recuperar acceso</button><p id="recovery-status" role="status" class="tiny"></p></details><button type="button" class="outline" id="reset-quest">Volver a revisar los pasos</button><p class="tiny" id="quest-note">El juego normal sigue disponible sin requisitos.</p></div><hr><p class="kicker" id="rank-mode">TABLA DEL MES · TOP 20</p><h2>RÉCORDS DEL MES.</h2>
+<p>Las mejores puntuaciones válidas de cada periodo. Los candidatos se verifican al cierre.</p>
+<label for="rank-month">Mes del reto</label> <select id="rank-month"><option value="2027-01">Enero 2027</option><option value="2027-02">Febrero 2027</option><option value="2027-03">Marzo 2027</option></select><p role="status" id="ranking-status">Cargando tabla…</p>
+<ol class="rank-list" id="rank-list"></ol>
+<button type="button" class="outline" id="refresh">Actualizar tabla</button>
+<p class="rank-help">Tu correo no se publica. <a href="#reglas">Leer reglas</a>.</p>
+</aside>
+</main>
+<section class="rules" id="reglas">
+ <p class="kicker">HYPE STUDIO / REGLAS DEL RETO</p>
+ <h2>Reglas del reto.</h2>
+ <details open><summary>01 · Quién puede competir</summary><p>Personas de 21 años o más, residentes de Puerto Rico, excepto el organizador, colaboradores directos y familiares de su hogar. Competencia de destreza, no sorteo ni rifa. Participar es completamente gratis, sin compra, pago, seguimiento de redes ni publicación obligatoria. Una cuenta por persona; la modalidad de práctica es libre y no otorga premios.</p></details>
+ <details><summary>02 · Cómo desbloquearlo</summary><p>Abre una fotografía en el portafolio, visita El enfoque y visita Sobre mí. Los tres pasos se guardan en este navegador para desbloquear el reto. Acepta estas reglas y usa un alias y un correo privado para inscribirte. No se requiere interacción comercial ni comprar una sesión.</p></details>
+ <details><summary>03 · Temporadas y puntuación</summary><p>Vigencia: del 1 de enero de 2027 al 31 de marzo de 2027. Cada periodo inicia el día 1 a las 12:00 a. m. y termina el último día a las 11:59:59 p. m., hora de Puerto Rico (AST). Hay hasta cinco partidas oficiales por persona al día y práctica ilimitada. Todos los participantes oficiales comienzan con la misma configuración del mes. Cada alimento vale 10 puntos; una partida termina al chocar. Solo cuentan partidas completadas y registradas antes del cierre. La tabla se reinicia cada mes para abrir una nueva oportunidad y se conserva el historial.</p></details>
+ <details><summary>04 · Selección y empate</summary><p>El candidato es quien obtenga la mejor puntuación válida del mes. Si hay empate, gana quien registró primero esa puntuación según el servidor. Se revisarán la partida y su tiempo. No se permiten bots, scripts, modificaciones, cuentas múltiples ni manipulación de puntuaciones. Se podrá pedir una sencilla demostración de juego si aparecen irregularidades comprobables. Las puntuaciones no constituyen una adjudicación hasta verificar elegibilidad y resultado.</p></details>
+ <details><summary>05 · Premio mensual</summary><p>Una mini sesión de retrato totalmente gratuita para una persona: 30 minutos y cinco fotos digitales editadas. Su valor regular es de <strong>$150 USD</strong>; el ganador no paga nada por el paquete. La localidad en Puerto Rico se acuerda con el ganador, sin exigir Aibonito ni pago para recibir el paquete. Se utilizará un lugar gratuito acordado entre las partes. No incluye maquillaje, vestuario, impresiones, alquiler de estudio, permisos de pago ni fotografías adicionales. No se canjea por dinero ni se transfiere. Cualquier extra es voluntario y no condiciona la entrega del premio.</p></details>
+ <details><summary>06 · Una vez cada 12 meses</summary><p>Una persona puede recibir como máximo una sesión de este reto durante cualquier periodo de 12 meses, aunque cambie de nombre, alias, correo o dispositivo. La elegibilidad se confirma con identidad y residencia verificadas de forma privada antes de adjudicar el premio. No retenemos copias del documento de identidad; solo un identificador protegido para evitar premios duplicados. Quienes ya ganaron pueden seguir jugando en práctica.</p></details>
+ <details><summary>07 · Aviso, reclamación y entrega</summary><p>Hype Studio revisará los resultados después del cierre mensual y avisará al candidato por el correo de inscripción dentro de siete días. Tendrá siete días naturales desde el aviso para responder y completar la verificación. Si no responde, renuncia, incumple los requisitos o ya ganó durante los últimos 12 meses, se contactará al siguiente candidato válido por orden de puntuación y desempate. Si no hay puntuaciones elegibles, no se adjudica el premio de ese mes. La sesión debe realizarse dentro de los 60 días posteriores a la confirmación; se puede acordar una reprogramación razonable por clima, salud u otra causa justificada. Las cinco fotos se entregarán en un máximo de 14 días naturales tras la sesión.</p></details>
+ <details><summary>08 · Privacidad y juego justo</summary><p>El ranking solo muestra el alias, los puntos y, cuando corresponda, el alias del ganador confirmado. El correo y el registro técnico de la partida se usan únicamente para administrar el concurso; no se publican ni se utilizan para publicidad. No es obligatorio autorizar que Hype Studio publique las fotos del premio. El organizador usará los datos solo durante la gestión, reclamaciones y verificación de la restricción anual. Para solicitar acceso, corrección o eliminación de tus datos, escribe al contacto indicado. Las reglas no se modificarán retroactivamente. Si hay un fallo técnico que comprometa la equidad, se informará y se aplicará una solución razonable y transparente sin retirar premios ya confirmados. Preguntas: <a href="https://wa.me/17875182928">WhatsApp de Hype Studio</a>.</p></details>
+ <p class="tiny">Consulta estas reglas antes de inscribirte.</p>
+</section>
+
+<script>
+"use strict";
+const GRID_W=24,GRID_H=32;
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+const LIMIT=18000;
+function createGame(seed){
+ const s={rnd:seed>>>0,body:[{x:10,y:16},{x:9,y:16},{x:8,y:16},{x:7,y:16},{x:6,y:16}],dir:1,food:null,score:0,ticks:0,ended:false,won:false};
+ placeFood(s);return s;
+}
+function random(s){s.rnd=(Math.imul(s.rnd,1664525)+1013904223)>>>0;return s.rnd/4294967296}
+function placeFood(s){
+ const occupied=new Set(s.body.map(p=>p.y*GRID_W+p.x)),free=[];
+ for(let i=0;i<GRID_W*GRID_H;i++)if(!occupied.has(i))free.push(i);
+ if(!free.length){s.won=true;s.ended=true;s.food=null;return}
+ const v=free[Math.floor(random(s)*free.length)];s.food={x:v%GRID_W,y:Math.floor(v/GRID_W)};
+}
+function step(s,turn){
+ if(s.ended)return;
+ if(Number.isInteger(turn)&&turn>=0&&turn<4&&((turn+2)%4!==s.dir))s.dir=turn;
+ const head=s.body[0],d=DIRS[s.dir],p={x:head.x+d[0],y:head.y+d[1]};
+ const eats=s.food&&p.x===s.food.x&&p.y===s.food.y;
+ s.ticks++;
+ if(p.x<0||p.x>=GRID_W||p.y<0||p.y>=GRID_H||s.body.some((o,i)=> (eats||i<s.body.length-1)&&p.x===o.x&&p.y===o.y)){s.ended=true;return;}
+ s.body.unshift(p);
+ if(eats){s.score+=10;placeFood(s)}else s.body.pop();
+ if(s.ticks>=LIMIT)s.ended=true;
+}
+
+const endpoint="https://hype-snake-records.rainynutmeg32.chatgpt.site/challenge";
+const $=id=>document.getElementById(id);
+const canvas=$("game"),ctx=canvas.getContext("2d");
+const overlay=$("overlay"),scoreEl=$("score"),bestEl=$("personal"),pauseBtn=$("pause");
+const pad=8;let status="ready",seed=0,s,turns=[],queued=[],timer=null,best=0,saving=false,down=null,requestEpoch=0;
+try{best=Math.max(0,Number(localStorage.getItem("hype-challenge-official-best-v1"))||0)}catch{}
+function format(n){return String(n).padStart(4,"0")}
+function init(forcedSeed){seed=Number.isInteger(forcedSeed)?forcedSeed:710;s=createGame(seed);turns=[];queued=[];saving=false;draw();updateScore()}
+function updateScore(){scoreEl.textContent=format(s.score);bestEl.textContent=format(best)}
+function draw(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);
+ if(s.food){const x=s.food.x*pad,y=s.food.y*pad;ctx.fillStyle="#753EFF";ctx.fillRect(x+2,y,4,8);ctx.fillRect(x,y+2,8,4);ctx.fillStyle="#C8FF3E";ctx.fillRect(x+3,y+3,2,2)}
+ s.body.forEach((p,i)=>{const x=p.x*pad,y=p.y*pad;ctx.fillStyle="#131414";ctx.fillRect(x+1,y+1,6,6);
+ if(i===0){ctx.fillStyle="#131414";ctx.fillRect(x,y+2,8,4);ctx.fillRect(x+2,y,4,8);ctx.fillStyle="#C8FF3E";const d=DIRS[s.dir];ctx.fillRect(x+3+d[0]*2,y+3+d[1]*2,2,2)}
+ else{for(const q of [s.body[i-1],s.body[i+1]]){if(!q)continue;let dx=q.x-p.x,dy=q.y-p.y;if(dx===1)ctx.fillRect(x+6,y+2,2,4);if(dx===-1)ctx.fillRect(x,y+2,2,4);if(dy===1)ctx.fillRect(x+2,y+6,4,2);if(dy===-1)ctx.fillRect(x+2,y,4,2)}}
+ });
+}
+function show(which){
+ for(const v of ["ready","paused","over"])$(v).hidden=v!==which;
+ overlay.hidden=!which;
+}
+function stop(){clearTimeout(timer);timer=null}
+function delay(){return Math.max(67,184-Math.floor(s.score/40)*9)}
+function schedule(){stop();if(status==="playing")timer=setTimeout(tick,delay())}
+function tick(){
+ if(status!=="playing")return;
+ const turn=queued.shift();
+ if(turn!==undefined&&turn!==s.dir)turns.push([s.ticks+1,turn]);
+ step(s,turn);
+ if(s.score>best){best=s.score;try{localStorage.setItem("hype-challenge-official-best-v1",String(best))}catch{}}
+ draw();updateScore();
+ if(s.ended){finish();return}schedule();
+}
+async function start(){if(!questReady()||!accessToken||!info.active||status==="playing"||starting)return;starting=true;$("start").disabled=true;$("again").disabled=true;try{const run=await api("/start",{token:accessToken});officialRun=run;stop();init(run.seed);status="playing";show(null);pauseBtn.disabled=true;pauseBtn.textContent="Reto oficial";canvas.focus({preventScroll:true});schedule()}catch(e){$("gate-msg").textContent=e.message;$("official-result").textContent=e.message}finally{starting=false;updateQuest();$("again").disabled=false}}
+function pause(){if(status!=="playing")return;stop();status="over";$("end-label").textContent="PARTIDA INTERRUMPIDA";$("finalScore").textContent=s.score;$("publish").hidden=true;$("official-result").textContent="Las partidas oficiales no se pausan. Puedes intentarlo de nuevo.";$("again").disabled=false;show("over")}
+function resume(){if(status!=="paused")return;status="playing";show(null);pauseBtn.textContent="Pausa";canvas.focus({preventScroll:true});schedule()}
+async function finish(){stop();status="over";$("end-label").textContent=s.won?"TABLERO COMPLETO":"FIN DE PARTIDA";$("finalScore").textContent=s.score;$("publish").hidden=true;pauseBtn.disabled=true;show("over");const completed=s;if(!s.score){$("official-result").textContent="No obtuviste puntos en esta partida.";return}$("again").disabled=true;$("official-result").textContent="Verificando partida…";try{const data=await api("/submit",{token:accessToken,runId:officialRun.runId,seed,ticks:s.ticks,turns,score:s.score});if(s===completed)$("official-result").textContent="Puntuación registrada en el reto mensual.";renderRank(data.scores)}catch(e){if(s===completed)$("official-result").textContent=e.message}finally{$("again").disabled=false}}
+function turn(n){if(status!=="playing")return;const prev=queued.length?queued[queued.length-1]:s.dir;if(n!==prev&&(n+2)%4!==prev&&queued.length<2)queued.push(n)}
+$("start").addEventListener("click",start);$("again").addEventListener("click",start);$("resetPause").addEventListener("click",start);$("resume").addEventListener("click",resume);
+pauseBtn.addEventListener("click",()=>status==="playing"?pause():status==="paused"?resume():null);
+$("rankJump").addEventListener("click",pause);
+document.querySelectorAll("[data-dir]").forEach(b=>b.addEventListener("click",()=>turn(Number(b.dataset.dir))));
+const mapping={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3};
+addEventListener("keydown",e=>{if(e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;const k=e.key.length===1?e.key.toLowerCase():e.key;if(k in mapping&&status==="playing"){e.preventDefault();turn(mapping[k])}else if(k==="Escape"&&status==="playing"){e.preventDefault();pause()}else if((k==="p"||k===" ")&&(status==="playing"||status==="paused")&&!(e.target instanceof HTMLButtonElement)){e.preventDefault();status==="playing"?pause():resume()}});
+canvas.addEventListener("pointerdown",e=>{if(status!=="playing")return;down={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);e.preventDefault()});
+canvas.addEventListener("pointermove",e=>{if(!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.max(Math.abs(dx),Math.abs(dy))<16)return;turn(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));down.x=e.clientX;down.y=e.clientY;e.preventDefault()});
+function endPointer(){down=null}canvas.addEventListener("pointerup",endPointer);canvas.addEventListener("pointercancel",endPointer);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+window.addEventListener("pagehide",pause);
+function renderRank(rows){const list=$("rank-list");list.replaceChildren();rows.slice(0,20).forEach((row,i)=>{const li=document.createElement("li"),a=document.createElement("span"),b=document.createElement("span"),c=document.createElement("strong");a.className="pos";a.textContent=String(i+1).padStart(2,"0");b.textContent=row.name;c.textContent=row.score;li.append(a,b,c);list.append(li)});$("ranking-status").textContent=rows.length?"":"Todavía no hay récords. ¡Sé el primero!"}
+const QUEST_KEY="hype-quest-live-v1",ACCOUNT_KEY="hype-challenge-account-v1";let accessToken="",info={active:false},officialRun=null,starting=false;
+try{accessToken=localStorage.getItem(ACCOUNT_KEY)||""}catch{}
+function questState(){try{return JSON.parse(localStorage.getItem(QUEST_KEY)||"{}")||{}}catch{return {}}}
+function questReady(){const q=questState();return ["gallery","approach","about"].every(k=>q[k]===true)}
+function updateQuest(){$("copy-access").hidden=!accessToken;document.querySelector("main").classList.toggle("challenge-locked",!questReady());const q=questState();const keys=["gallery","approach","about"];let n=0;for(const key of keys){const done=q[key]===true;n+=done?1:0;$("q-"+key).classList.toggle("done",done)}$("quest-count").textContent=n+" de 3 completados";$("quest-fill").style.width=(n/3*100)+"%";$("quest-jump").hidden=n===3;$("start").disabled=n!==3||!accessToken||!info.active;$("start").textContent=n===3?"Jugar reto oficial":"Desbloquea el reto";$("register").hidden=n!==3||!!accessToken||!info.active;$("gate-msg").textContent=!info.active?(info.month&&info.month<"2027-01"?"Comienza el 1 de enero. Puedes explorar desde ahora.":info.month&&info.month>"2027-03"?"La temporada ha terminado.":"El reto no está abierto todavía."):n!==3?"Completa los tres pasos del portafolio.":accessToken?"Reto desbloqueado. Hasta cinco partidas al día.":"Inscríbete para participar por el premio.";if(n===3)$("quest-note").textContent="¡Recorrido completado!"}
+async function api(path,b){const res=await fetch(endpoint+path,{method:b?"POST":"GET",...(b?{headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{}),mode:"cors",credentials:"omit",cache:"no-store"});const d=await res.json();if(!res.ok)throw Error(d.error||"Reto no disponible");return d}
+async function loadRanking(){try{info=await api("/info");updateQuest();if(!info.enabled){$("ranking-status").textContent="El reto todavía no está abierto.";return}if(info.month<"2027-01"){$("ranking-status").textContent="Los récords oficiales comienzan el 1 de enero."; $("status-period").textContent="Comienza el 1 de enero de 2027 · 12:00 a. m. AST";return}const months=["2027-01","2027-02","2027-03"];const selector=$("rank-month");for(const o of selector.options)o.disabled=o.value>info.month;const selected=selector.dataset.chosen&&selector.value<=info.month?selector.value:(months.includes(info.month)?info.month:info.month>months[2]?months[2]:months[0]);selector.value=selected;const d=await api("/leaderboard?month="+selected);renderRank(d.scores);if(d.winner)$("ranking-status").textContent="Ganador confirmado: "+d.winner.name+" · "+d.winner.score+" puntos";$("status-period").textContent="Periodo: "+selected+" · 5 partidas oficiales por día (AST)"}catch(e){$("ranking-status").textContent="No se pudo conectar con el reto.";updateQuest()}}
+$("refresh").addEventListener("click",loadRanking);$("rank-month").addEventListener("change",()=>{$("rank-month").dataset.chosen="yes";loadRanking()});
+$("reset-quest").addEventListener("click",()=>{try{localStorage.removeItem(QUEST_KEY)}catch{}if(status==="playing")pause();updateQuest()});
+$("register").addEventListener("submit",async e=>{e.preventDefault();if(!questReady()||!info.active)return;const b=$("register").querySelector("button");b.disabled=true;try{const d=await api("/register",{alias:$("entry-alias").value,email:$("entry-email").value,eligible:$("entry-eligible").checked,explored:questReady(),terms:info.termsVersion});accessToken=d.token;localStorage.setItem(ACCOUNT_KEY,accessToken);$("entry-email").value="";updateQuest()}catch(e){$("register-status").textContent=e.message}finally{b.disabled=false}});
+$("copy-access").addEventListener("click",()=>{const field=$("recovery-code");field.type="text";field.value=accessToken;field.select();$("recovery-status").textContent="Guárdalo de forma privada. No lo compartas."});$("restore-access").addEventListener("click",async()=>{const value=$("recovery-code").value.trim();try{await api("/account",{token:value});accessToken=value;localStorage.setItem(ACCOUNT_KEY,accessToken);$("recovery-code").value="";$("recovery-code").type="password";$("recovery-status").textContent="Inscripción recuperada.";updateQuest()}catch(e){$("recovery-status").textContent=e.message}});addEventListener("pageshow",updateQuest);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateQuest()});
+init();show("ready");pauseBtn.disabled=true;updateQuest();loadRanking();
+</script>
+</body></html>
