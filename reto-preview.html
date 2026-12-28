@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#C8FF3E">
 <meta name="description" content="Hype Snake. Un arcade de Hype Studio: come, crece y rompe los récords.">
 <title>Hype Challenge · Hype Studio</title>
@@ -171,7 +172,7 @@ const $=id=>document.getElementById(id);
 const canvas=$("game"),ctx=canvas.getContext("2d");
 const overlay=$("overlay"),scoreEl=$("score"),bestEl=$("personal"),pauseBtn=$("pause");
 const pad=8;let status="ready",seed=0,s,turns=[],queued=[],timer=null,best=0,saving=false,down=null,requestEpoch=0;
-try{best=Math.max(0,Number(localStorage.getItem("hype-snake-best-v1"))||0)}catch{}
+try{best=Math.max(0,Number(localStorage.getItem("hype-challenge-demo-best-v1"))||0)}catch{}
 function format(n){return String(n).padStart(4,"0")}
 function init(){seed=710;s=createGame(seed);turns=[];queued=[];saving=false;draw();updateScore()}
 function updateScore(){scoreEl.textContent=format(s.score);bestEl.textContent=format(best)}
@@ -195,7 +196,7 @@ function tick(){
  const turn=queued.shift();
  if(turn!==undefined&&turn!==s.dir)turns.push([s.ticks+1,turn]);
  step(s,turn);
- if(s.score>best){best=s.score;try{localStorage.setItem("hype-snake-best-v1",String(best))}catch{}}
+ if(s.score>best){best=s.score;try{localStorage.setItem("hype-challenge-demo-best-v1",String(best))}catch{}}
  draw();updateScore();
  if(s.ended){finish();return}schedule();
 }
@@ -223,7 +224,7 @@ function updateQuest(){document.querySelector("main").classList.toggle("challeng
 function demoRows(){try{return JSON.parse(localStorage.getItem(DEMO_KEY)||"[]")}catch{return []}}
 function loadRanking(){renderRank(demoRows())}
 $("refresh").addEventListener("click",loadRanking);
-$("reset-quest").addEventListener("click",()=>{try{localStorage.removeItem(QUEST_KEY);localStorage.removeItem(DEMO_KEY)}catch{}stop();status="ready";init();show("ready");updateQuest();loadRanking()});
+$("reset-quest").addEventListener("click",()=>{try{localStorage.removeItem(QUEST_KEY);localStorage.removeItem(DEMO_KEY);localStorage.removeItem("hype-challenge-demo-best-v1")}catch{}best=0;stop();status="ready";init();show("ready");updateQuest();loadRanking()});
 $("publish").addEventListener("submit",e=>{e.preventDefault();if(status!=="over"||s.score===0)return;const name=$("name").value.normalize("NFC").trim();if(!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,19}$/u.test(name)){$("save-status").textContent="Usa un alias ficticio de 2–20 caracteres.";return}const rows=demoRows();let old=rows.find(x=>x.name.toLowerCase()===name.toLowerCase());if(!old)rows.push({name,score:s.score,at:Date.now()});else if(s.score>old.score){old.score=s.score;old.at=Date.now()}rows.sort((a,b)=>b.score-a.score||a.at-b.at);try{localStorage.setItem(DEMO_KEY,JSON.stringify(rows))}catch{}renderRank(rows);$("save-status").textContent="Récord de prueba guardado localmente."; $("submitScore").disabled=true;});
 addEventListener("pageshow",updateQuest);document.addEventListener("visibilitychange",()=>{if(!document.hidden)updateQuest()});
 init();show("ready");pauseBtn.disabled=true;updateQuest();loadRanking();
