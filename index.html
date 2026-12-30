@@ -95,6 +95,17 @@ body.menu-open .hype-audio-toggle,body.modal-open .hype-audio-toggle{visibility:
 @media(max-width:760px){.hype-booking-head,.hype-booking-grid{grid-template-columns:1fr}.hype-booking-head{gap:20px;margin-bottom:28px}.hype-booking h2{font-size:clamp(65px,14.3vw,93px)}.hype-package{padding:24px}.hype-cal-shell{min-height:690px}.mobile-menu{gap:15px}.mobile-menu a{font-size:clamp(33px,12vw,48px)}}
 @media(prefers-reduced-motion:reduce){.hype-book-button{transition:none}.hype-book-button:hover{transform:none}}
 </style>
+<style id="hype-reserve-float-style">
+.hype-reserve-float{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:max(18px,calc(10px + env(safe-area-inset-bottom)));z-index:35;display:inline-flex;align-items:center;gap:11px;padding:10px 15px 10px 11px;min-height:52px;max-width:calc(100vw - 132px);background:#C8FF3E;color:#131414!important;border:1px solid #131414;border-radius:999px;box-shadow:4px 4px 0 #753EFF;white-space:nowrap;font-size:14px;font-weight:700;line-height:1.15;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.hype-reserve-float .hype-reserve-icon{display:grid;place-items:center;background:#131414;color:#C8FF3E;border-radius:50%;width:33px;height:33px;flex:none}
+.hype-reserve-float svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hype-reserve-float:focus-visible,.hype-reserve-float:hover{transform:translate(-2px,-3px);box-shadow:6px 7px 0 #753EFF;outline-color:#753EFF}
+.hype-reserve-float .hype-reserve-small{display:block;font-size:9px;line-height:1;letter-spacing:.07em;text-transform:uppercase;font-weight:500;margin-bottom:3px}
+@media(max-width:420px){.hype-reserve-float{font-size:12px;gap:7px;padding:8px 10px 8px 8px;min-height:47px;left:12px;max-width:calc(100vw - 120px)}.hype-reserve-float .hype-reserve-icon{width:29px;height:29px}.hype-reserve-float svg{width:18px;height:18px}}
+@media(max-width:340px){.hype-reserve-float{font-size:11px;gap:5px;padding-right:9px}.hype-reserve-float .hype-reserve-small{font-size:8px}}
+body.modal-open .hype-reserve-float,body.menu-open .hype-reserve-float{display:none}
+@media(prefers-reduced-motion:reduce){.hype-reserve-float{transition:none}.hype-reserve-float:focus-visible,.hype-reserve-float:hover{transform:none}}
+</style>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -314,5 +325,9 @@ body.menu-open .hype-audio-toggle,body.modal-open .hype-audio-toggle{visibility:
 })();
 </script>
 
+<a class="hype-reserve-float" href="#reservas" aria-label="Reserva tu sesión de fotos">
+  <span class="hype-reserve-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="2"/><path d="M16 3.5v4M8 3.5v4M3.5 10h17m-12 4h2m3 0h2m-7 3h2"/></svg></span>
+  <span><span class="hype-reserve-small">Agenda abierta</span>Reserva tu sesión</span>
+</a>
 </body>
 </html>
